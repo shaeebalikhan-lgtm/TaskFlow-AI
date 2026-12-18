@@ -1,67 +1,78 @@
 
 import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
-import { LogOut, CheckCircle2, Sparkles } from "lucide-react";
-import toast from "react-hot-toast";
+import {
+  CheckCircle2,
+  Clock3,
+  ListTodo,
+  AlertCircle
+} from "lucide-react";
 
-const Dashboard = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+const stats = [
+  { title: "Total Tasks", value: "24", icon: ListTodo, color: "bg-blue-100 text-blue-600" },
+  { title: "Completed", value: "12", icon: CheckCircle2, color: "bg-green-100 text-green-600" },
+  { title: "In Progress", value: "8", icon: Clock3, color: "bg-amber-100 text-amber-600" },
+  { title: "Overdue", value: "4", icon: AlertCircle, color: "bg-red-100 text-red-600" },
+];
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      toast.success("Logged out successfully.");
-      navigate("/login", { replace: true });
-    } catch {
-      toast.error("Logout failed.");
-    }
-  };
+export default function Dashboard() {
+  const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-slate-50">
-
-      <header className="flex items-center justify-between border-b bg-white px-6 py-4">
-
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="text-indigo-600" size={27} />
-          <h1 className="text-xl font-bold">TaskFlow AI</h1>
-        </div>
-
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 rounded-lg border px-4 py-2 text-sm hover:bg-slate-50"
-        >
-          <LogOut size={17} />
-          Logout
-        </button>
-
+    <div className="mx-auto max-w-7xl space-y-8">
+      <header>
+        <p className="text-sm text-slate-500">Your workspace</p>
+        <h1 className="mt-1 text-3xl font-bold text-slate-900">
+          Welcome back, {user?.name || "there"}!
+        </h1>
+        <p className="mt-2 text-slate-500">
+          Here's what's happening with your productivity today.
+        </p>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-12">
-
-        <div className="rounded-2xl bg-white p-8 shadow-sm">
-
-          <Sparkles className="mb-4 text-indigo-600" size={35} />
-
-          <h2 className="text-3xl font-bold">
-            Welcome, {user?.name}!
-          </h2>
-
-          <p className="mt-3 text-slate-500">
-            Your account is authenticated successfully.
-            Your productivity workspace is ready.
-          </p>
-
-          <div className="mt-6 rounded-lg bg-green-50 p-4 text-green-700">
-            Authentication successful. You are logged in.
+      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map(({ title, value, icon: Icon, color }) => (
+          <div
+            key={title}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-500">{title}</p>
+              <div className={`rounded-xl p-3 ${color}`}>
+                <Icon size={21} />
+              </div>
+            </div>
+            <p className="mt-5 text-3xl font-bold text-slate-900">{value}</p>
           </div>
+        ))}
+      </section>
 
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-lg font-semibold text-slate-900">
+          Your productivity
+        </h2>
+        <p className="mt-2 text-sm text-slate-500">
+          Your task statistics will appear here once task management is connected.
+        </p>
+        <div className="mt-6 flex h-48 items-center justify-center rounded-xl bg-slate-50 text-sm text-slate-400">
+          Productivity chart coming soon
         </div>
+      </section>
 
-      </main>
+      <section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-6">
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl bg-white p-3 text-indigo-600">
+            <CheckCircle2 size={23} />
+          </div>
+          <div>
+            <h2 className="font-semibold text-slate-900">
+              Make today productive
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Organize your tasks and let AI help you plan your work.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
-};
-
-export default Dashboard;
+}

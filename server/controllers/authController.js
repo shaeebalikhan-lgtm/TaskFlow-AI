@@ -17,7 +17,7 @@ export const register = async (req, res) => {
 
     try {
         const result = registerSchema.safeParse(req.body);
-        //console.log("Result:", result);
+        //console.log("Result:", result);(success,data)
         if (!result.success) {
             return res.status(400).json({
                 success: false,
