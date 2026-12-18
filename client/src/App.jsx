@@ -9,6 +9,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 
 import { useAuth } from "./context/AuthContext";
 import DashboardLayout from "./components/layout/DashboardLayout";
+import Tasks from "./pages/Tasks";
 
 function PublicRoute({ children }) {
   const { user, loading } = useAuth();
@@ -30,8 +31,7 @@ function App() {
 
         <Route path="/login" element={<PublicRoute> <Login /> </PublicRoute>}/>
 
-        <Route
-          path="/register"
+        <Route path="/register"
           element={
             <PublicRoute>
               <Register />
@@ -42,6 +42,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
          <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/tasks" element={<Tasks/>}/>
         </Route>
         </Route>
 
