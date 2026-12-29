@@ -86,7 +86,7 @@ export const getTaskById = async (req, res, next) => {
 export const updateTask = async (req, res, next) => {
     try {
         const validateData = updateTaskSchema.parse(req.body);
-    
+
         const task = await Task.findOneAndUpdate(
             {
                 _id: req.params.id,
@@ -112,33 +112,90 @@ export const updateTask = async (req, res, next) => {
             message: "Task updated successfully",
             task,
         });
-    } catch(error){
+    } catch (error) {
         next(error)
     }
 }
 
 // DELETE TASK
 
-export const deleteTask = async(req,res,next)=>{
-    try{
-    const task = await Task.findOneAndDelete(
-        {
-            _id:req.params.id,
-            user:req.user._id
-        }
-    );
-    if(!task){
-        return res.status(404).json({
-            status:false,
-            message:"Task not found"
-        })
-    };
+export const deleteTask = async (req, res, next) => {
+    try {
+        const task = await Task.findOneAndDelete(
+            {
+                _id: req.params.id,
+                user: req.user._id
+            }
+        );
+        if (!task) {
+            return res.status(404).json({
+                status: false,
+                message: "Task not found"
+            })
+        };
 
-    return res.status(200).json({
-        success:true,
-        message:"Task deleted successfully"
-    })
-    }catch(error){
+        return res.status(200).json({
+            success: true,
+            message: "Task deleted successfully"
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+
+// Purpose: It calculates statistics for the currently authenticated user.
+
+export const getTaskStats = async (req, res, next) => {
+    try {
+        const userId = req.user._id;
+        // Get current date
+        const now = new Date();
+
+        // Calculate all statistics in parallel
+        const [
+            totalTasks,
+            completedTasks,
+            pendingTasks,
+            inProgressTasks,
+            overdueTasks,
+            highPriorityTasks,
+            mediumPriorityTasks,
+            lowPriorityTasks,] = await Promise.all([
+                Task.countDocuments({ user: userId }),
+                Task.countDocuments({ user: userId, status: "completed" }),
+                Task.countDocuments({ user: userId, status: "pending" }),
+                Task.countDocuments({ user: userId, status: "in-progress" }),
+                Task.countDocuments({
+                    user: userId,
+                    status: { $ne: "completed" },      // includes "pending" and "in-progress"
+                    dueDate: { $lt: now, $ne: null },   // has a deadline and it is before `now`
+                }),
+                Task.countDocuments({user:userId,priority:'high'}),
+                Task.countDocuments({user:userId,priority:'medium'}),
+                Task.countDocuments({user:userId,priority:'low'}),
+            ])
+
+            const completionRate = totalTasks ? Math.round((completedTasks/totalTasks)*100) : 0 ;
+
+            return res.status(200).json({
+                stats:{
+                    totalTasks,
+                    completedTasks,
+                    inProgressTasks,
+                    pendingTasks,
+                    overdueTasks,
+                    completionRate,
+
+                    priority:{
+                        high:highPriorityTasks,
+                        medium:mediumPriorityTasks,
+                        low:lowPriorityTasks
+                    }
+                }
+            })
+    }
+    catch (error) {
         next(error)
     }
 }

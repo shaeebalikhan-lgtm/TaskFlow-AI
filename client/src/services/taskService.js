@@ -16,6 +16,10 @@ const taskService = {
     deleteTask: async (id) => {
         const response = await api.delete(`/tasks/${id}`);
         return response.data;
+    },
+    getTaskStats: async () => {
+        const response = await api.get('/tasks/stats');
+        return response.data;
     }
 
 }
