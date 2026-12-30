@@ -6,7 +6,8 @@ import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js'
 import taskRoutes from './routes/taskRoutes.js'
 import aiRoutes from './routes/aiRoutes.js';
-
+import helmet from 'helmet';
+import { authLimiter, generalLimiter } from './services/rateLimit.js';
 
 
 const app = express();
@@ -18,6 +19,7 @@ app.use(cors({
 
 app.use(cookieParser());
 app.use(express.json({ limit: "10kb" }))
+app.use(helmet());
 
 app.get("/", (req, res) => {
     res.json({
@@ -27,12 +29,12 @@ app.get("/", (req, res) => {
 });
 
 // Authentication routes
-app.use("/api/auth", authRoutes);
+app.use("/api/auth",authLimiter, authRoutes);
 // Task Routes
-app.use("/api/tasks", taskRoutes);
+app.use("/api/tasks",generalLimiter, taskRoutes);
 
 // AI Services Routes
-app.use('/api/ai',aiRoutes);
+app.use('/api/ai',authLimiter,aiRoutes);
 
 
 // Not found handler

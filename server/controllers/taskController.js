@@ -1,4 +1,5 @@
 import { Task } from "../models/Task.model.js"
+import { validateObjectId } from "../utils/validateObjectId.js";
 import { taskSchema, updateTaskSchema } from "../validators/taskValidator.js"
 
 
@@ -64,6 +65,7 @@ export const getTasks = async (req, res, next) => {
 
 export const getTaskById = async (req, res, next) => {
     try {
+        console,log(await validateObjectId(req.params.id))
         const task = await Task.findOne({
             _id: req.params.id,
             user: req.user._id
@@ -85,6 +87,7 @@ export const getTaskById = async (req, res, next) => {
 
 export const updateTask = async (req, res, next) => {
     try {
+        await validateObjectId(req.params.id)
         const validateData = updateTaskSchema.parse(req.body);
 
         const task = await Task.findOneAndUpdate(
@@ -121,6 +124,7 @@ export const updateTask = async (req, res, next) => {
 
 export const deleteTask = async (req, res, next) => {
     try {
+        await validateObjectId(req.params.id)
         const task = await Task.findOneAndDelete(
             {
                 _id: req.params.id,
