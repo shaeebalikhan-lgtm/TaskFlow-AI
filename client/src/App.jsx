@@ -10,6 +10,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import Tasks from "./pages/Tasks";
+import AI from "./pages/AI";
 
 function PublicRoute({ children }) {
   const { user, loading } = useAuth();
@@ -43,6 +44,7 @@ function App() {
          <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/tasks" element={<Tasks/>}/>
+          <Route path="/ai" element={<AI/>}/>
         </Route>
         </Route>
 

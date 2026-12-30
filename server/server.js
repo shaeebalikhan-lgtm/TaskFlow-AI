@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js'
 import taskRoutes from './routes/taskRoutes.js'
+import aiRoutes from './routes/aiRoutes.js';
 
 
 
@@ -29,6 +30,9 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 // Task Routes
 app.use("/api/tasks", taskRoutes);
+
+// AI Services Routes
+app.use('/api/ai',aiRoutes);
 
 
 // Not found handler
