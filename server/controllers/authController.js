@@ -159,43 +159,43 @@ export const logout = async (req, res) => {
 
 // UPDATE PASSWORD
 export const updatePassword = async (req, res, next) => {
-  try {
-    const { currentPassword, newPassword } = UpdatePassword.parse(req.body);
-    const userId = req.user._id;
+    try {
+        const { currentPassword, newPassword } = UpdatePassword.parse(req.body);
+        const userId = req.user._id;
 
-    const user = await User.findById(userId).select("+password");
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
+        const user = await User.findById(userId).select("+password");
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
+
+        const isMatch = await user.comparePassword(currentPassword);
+        if (!isMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Current password is incorrect",
+            });
+        }
+
+        // Use save() so Mongoose pre("save") hook hashes the new password
+        user.password = newPassword;
+        //user.passwordChangedAt = Date.now(); // optional, to invalidate old JWTs
+        await user.save();
+
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            path: "/",
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Password updated. Please log in again.",
+        });
+    } catch (error) {
+        next(error);
     }
-
-    const isMatch = await user.comparePassword(currentPassword);
-    if (!isMatch) {
-      return res.status(401).json({
-        success: false,
-        message: "Current password is incorrect",
-      });
-    }
-
-    // Use save() so Mongoose pre("save") hook hashes the new password
-    user.password = newPassword;
-    //user.passwordChangedAt = Date.now(); // optional, to invalidate old JWTs
-    await user.save();
-
-    res.clearCookie("token", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      path: "/",
-    });
-
-    return res.status(200).json({
-      success: true,
-      message: "Password updated. Please log in again.",
-    });
-  } catch (error) {
-    next(error);
-  }
 };

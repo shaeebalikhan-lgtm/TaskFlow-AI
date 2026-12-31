@@ -243,12 +243,9 @@ export default function Settings() {
                 currentPassword: password.currentPassword,
                 newPassword: password.newPassword,
             });
-
+           
             if (!result?.success) {
-                toast.error(
-                    "Failed to change password: " +
-                    (result?.message || "Unknown error.")
-                );
+                toast.error((result?.message));
                 return;
             }
 
@@ -269,9 +266,12 @@ export default function Settings() {
                 confirmPassword: false,
             });
         } catch (error) {
-            toast.error(
-                error?.message || "Something went wrong."
-            );
+            const message =
+                error?.response?.data?.message ||
+                error?.message ||
+                "Something went wrong.";
+            toast.error(message);
+
         } finally {
             setIsSubmitting(false);
         }
