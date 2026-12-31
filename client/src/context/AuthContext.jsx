@@ -46,17 +46,27 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    const changePassword = async (passwordData) => {
+        try{
+        const response = await api.put("/auth/change-password", passwordData);
+        return response.data;
+        }finally{
+            setLoading(false);
+            setUser(null);
+        }
+    }
+
     return (
-        <AuthContext.Provider value={{ user, loading, register, login, logout }}>
+        <AuthContext.Provider value={{ user, loading, register, login, logout, changePassword }}>
             {children}
         </AuthContext.Provider>
     )
 }
 
 export const useAuth = () => {
-    console.log("AuthContext:",AuthContext);
+    //console.log("AuthContext:",AuthContext);
     const context = useContext(AuthContext);
-    console.log("Context:",context);
+    //console.log("Context:",context);
     if (!context) {
         throw new Error(
             "useAuth must be used inside AuthProvider"

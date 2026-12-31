@@ -29,12 +29,12 @@ app.get("/", (req, res) => {
 });
 
 // Authentication routes
-app.use("/api/auth",authLimiter, authRoutes);
+app.use("/api/auth", authRoutes);
 // Task Routes
-app.use("/api/tasks",generalLimiter, taskRoutes);
+app.use("/api/tasks", generalLimiter, taskRoutes);
 
 // AI Services Routes
-app.use('/api/ai',authLimiter,aiRoutes);
+app.use('/api/ai', authLimiter, aiRoutes);
 
 
 // Not found handler

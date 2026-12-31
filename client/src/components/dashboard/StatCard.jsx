@@ -7,30 +7,46 @@ export default function StatCard({
     subtitle,
 }) {
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">
+        // ==============================
+        // Statistic Card Container
+        // ==============================
+        <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-100/40 sm:p-6">
+
+            {/* Subtle Background Decoration */}
+            <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-slate-50 transition-transform duration-300 group-hover:scale-150" />
+
+            {/* Card Header: Title and Icon */}
+            <div className="relative flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold tracking-wide text-slate-500">
                     {title}
                 </p>
 
-                <div className={`rounded-xl p-3 ${color}`}>
-                    <Icon size={21} />
+                {/* Statistic Icon */}
+                <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${color}`}
+                >
+                    <Icon size={21} strokeWidth={2} />
                 </div>
             </div>
 
-            <h2 className="mt-5 text-3xl font-bold text-slate-900">
+            {/* Statistic Value */}
+            <h2 className="relative mt-6 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                 {value}
             </h2>
 
+            {/* Optional Subtitle */}
             {subtitle && (
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="relative mt-2 text-xs font-medium leading-relaxed text-slate-500">
                     {subtitle}
                 </p>
             )}
+
+            {/* Bottom Accent */}
+            <div className="absolute bottom-0 left-0 h-1 w-0 rounded-full bg-indigo-500 transition-all duration-300 group-hover:w-full" />
         </div>
     );
 }
 
-//Why create a separate component?
-// Because we need several statistic cards with the same design. 
+// Why create a separate component?
+// Because we need several statistic cards with the same design.
 // Instead of writing the same JSX repeatedly, we create one reusable component and pass different data through props.

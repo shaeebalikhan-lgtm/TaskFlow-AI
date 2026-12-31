@@ -30,3 +30,8 @@ export const loginSchema = z.object({
         .min(1, "Password is required")
         .max(72),
 });
+
+export const UpdatePassword = z.object({
+    currentPassword: z.string().min(1, "Current Password is required").max(72),
+    newPassword: z.string().min(1, "New Password is required").max(72),
+})
